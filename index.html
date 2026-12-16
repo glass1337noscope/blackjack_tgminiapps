@@ -759,18 +759,22 @@
             }
         }
 
-                function getPlayerIdentity() {
-            const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+                        function getPlayerIdentity() {
+            const webApp = window.Telegram && window.Telegram.WebApp;
+            const u = webApp && webApp.initDataUnsafe && webApp.initDataUnsafe.user;
             if (u && u.id) {
-                return { id: String(u.id), name: u.first_name || u.username || ('Игрок #' + String(u.id).slice(-4)) };
+                const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+                const displayName = fullName || u.username || ('Игрок #' + String(u.id).slice(-4));
+                return { id: String(u.id), name: displayName };
             }
             let localId = localStorage.getItem('bj_guest_id');
             if (!localId) {
                 localId = 'guest_' + Math.random().toString(36).substr(2, 8);
                 localStorage.setItem('bj_guest_id', localId);
             }
-            return { id: localId, name: 'Гость (' + localId.slice(-4) + ')' };
+            return { id: localId, name: 'Гость_' + localId.slice(-4) };
         }
+
 
                 function syncLeaderboard() {
             if (!SUPABASE_URL.startsWith('http')) return;
