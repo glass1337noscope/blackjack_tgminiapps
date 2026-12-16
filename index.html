@@ -864,10 +864,11 @@
             haptic('light');
             document.getElementById(id).classList.remove('open');
         }
-                function inviteFriend() {
+        function inviteFriend() {
             haptic('light');
             const player = getPlayerIdentity();
-            const botLink = 'readytoblackjack21_app' + player.id;
+            const botUsername = 'readytoblackjack21_app'; // Впишите сюда юзернейм вашего бота без @
+            const botLink = 'https://t.me/' + botUsername + '?startapp=ref_' + player.id;
             const text = 'Сыграем в Блэкджек 21? Заходи по ссылке и получи +200 ★ бонусом на старт!';
             const shareUrl = 'https://t.me/' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent(text);
 
@@ -877,6 +878,7 @@
                 window.open(shareUrl, '_blank');
             }
         }
+
 
         function processReferrals() {
             if (!SUPABASE_URL.startsWith('http')) return;
