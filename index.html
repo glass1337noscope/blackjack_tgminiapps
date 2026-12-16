@@ -869,7 +869,7 @@
             const player = getPlayerIdentity();
             const botLink = 'readytoblackjack21_app' + player.id;
             const text = 'Сыграем в Блэкджек 21? Заходи по ссылке и получи +200 ★ бонусом на старт!';
-            const shareUrl = 'https://t.me' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent(text);
+            const shareUrl = 'https://t.me/' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent(text);
 
             if (tg && tg.openTelegramLink) {
                 tg.openTelegramLink(shareUrl);
