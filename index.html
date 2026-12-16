@@ -183,6 +183,7 @@
             <div class="rule-card"><strong>3. Удвоение (x2):</strong> Доступно на первых двух картах. Ставка удваивается, вы получаете ровно 1 карту и ход завершается.</div>
             <div class="rule-card"><strong>4. Сплит (Split):</strong> Две карты одинакового номинала можно разделить на 2 руки (максимум 1 раз за раунд). При сплите тузов дается по 1 карте на руку.</div>
             <div class="rule-card"><strong>💡 Советчик:</strong> Золотая рамка на кнопке подсказывает математически самый выгодный ход против открытой карты дилера.</div>
+            <div class="rule-card"><strong>🥺 Жалость Мистера Грина:</strong> Мистер Грин благоволит тем, кто проигрался.</div>
         </div>
     </div>
         <div class="modal-overlay" id="lbModal">
@@ -736,12 +737,12 @@
                 if (isUnlocked) {
                     btnHtml = '<span style="color:var(--gold);font-weight:700;font-size:13px;">Открыто ✓</span>';
                 } else if (isNext) {
-                    btnHtml = '<button class="btn btn-green" style="padding:8px 12px;font-size:13px;" ' + (canAfford ? '' : 'disabled') + ' onclick="buyTier(' + idx + ')">🪙 ' + tier.cost + '</button>';
+                    btnHtml = '<button class="btn btn-green" style="padding:8px 12px;font-size:13px;" ' + (canAfford ? '' : 'disabled') + ' onclick="buyTier(' + idx + ')">★ ' + tier.cost + '</button>';
                 } else {
                     btnHtml = '<span style="color:var(--text-muted);font-size:12px;">🔒 ' + tier.cost + '</span>';
                 }
 
-                item.innerHTML = '<div class="shop-item-info"><h4>' + tier.name + ' (до ' + tier.limit + ' 🪙)</h4><p>Макс. ставка: ' + tier.limit + ' очков</p></div>' + btnHtml;
+                item.innerHTML = '<div class="shop-item-info"><h4>' + tier.name + ' (до ' + tier.limit + ' ★)</h4><p>Макс. ставка: ' + tier.limit + ' очков</p></div>' + btnHtml;
                 list.appendChild(item);
             });
         }
