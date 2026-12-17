@@ -4,7 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Blackjack TMA</title>
-    <script src="https://unpkg.com"></script>
+    <script>
+    (function() {
+        var s = document.createElement('script');
+        s.src = 'https:' + '//' + 'unpkg.com' + '/@vkontakte' + '/vk-bridge' + '/dist' + '/browser.min.js';
+        s.onload = function() {
+            if (window.vkBridge) {
+                vkBridge.send('VKWebAppInit');
+            }
+        };
+        document.head.appendChild(s);
+    })();
+</script>
+
     <style>
         :root {
             --bg-table: #134e35; --bg-dark: #0b2e1f; --gold: #f5b942;
@@ -218,34 +230,25 @@
         const VK_APP_ID = '54973272'; // ID ПРИЛОЖЕНИЯ ИЗ КАБИНЕТА ВК
         let vkUser = null;
 
-        if (window.vkBridge) {
-            vkBridge.send('VKWebAppInit');
-            vkBridge.send('VKWebAppGetUserInfo')
-                .then(function(data) {
-                    if (data && data.id) {
-                        vkUser = data;
-                        document.getElementById('playerName').textContent = data.first_name || 'Игрок ВК';
-                        syncLeaderboard();
-                        processReferrals();
-                    }
-                })
-                .catch(function() {});
+        function initVkUser() {
+            if (window.vkBridge) {
+                vkBridge.send('VKWebAppInit');
+                vkBridge.send('VKWebAppGetUserInfo')
+                    .then(function(data) {
+                        if (data && data.id) {
+                            vkUser = data;
+                            document.getElementById('playerName').textContent = data.first_name || 'Игрок ВК';
+                            syncLeaderboard();
+                            processReferrals();
+                        }
+                    })
+                    .catch(function() {});
+            } else {
+                setTimeout(initVkUser, 150);
+            }
         }
+        initVkUser();
 
-        function haptic(type) {
-            if (!window.vkBridge) return;
-            try {
-                if (type === 'win' || type === 'error') {
-                    vkBridge.send('VKWebAppTapticNotificationOccurred', {
-                        type: type === 'win' ? 'success' : 'error'
-                    });
-                } else {
-                    vkBridge.send('VKWebAppTapticImpactOccurred', {
-                        style: type || 'light'
-                    });
-                }
-            } catch (e) {}
-        }
 
 
         let audioCtx = null;
