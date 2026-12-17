@@ -758,12 +758,18 @@
 
             playerHands.push({ cards: [secondCard, deck.pop()], bet: hand.bet, done: isAces, isSplit: true });
 
-            if (isAces) {
+                        if (isAces) {
                 finishRound();
             } else {
-                if (evaluateHand(hand.cards).total === 21) hand.done = true;
-                nextHandOrDealer();
+                if (evaluateHand(hand.cards).total === 21) {
+                    hand.done = true;
+                    nextHandOrDealer();
+                } else {
+                    setStatus('Ход для Руки 1');
+                    updateUI();
+                }
             }
+
         }
 
         function nextHandOrDealer() {
