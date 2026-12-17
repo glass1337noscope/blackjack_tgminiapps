@@ -248,6 +248,21 @@
             }
         }
         initVkUser();
+                function haptic(type) {
+            if (!window.vkBridge || !window.vkBridge.supports('VKWebAppTapticImpactOccurred')) return;
+            try {
+                if (type === 'win' || type === 'error') {
+                    vkBridge.send('VKWebAppTapticNotificationOccurred', {
+                        type: type === 'win' ? 'success' : 'error'
+                    }).catch(function() {});
+                } else {
+                    vkBridge.send('VKWebAppTapticImpactOccurred', {
+                        style: type || 'light'
+                    }).catch(function() {});
+                }
+            } catch (e) {}
+        }
+
 
 
 
