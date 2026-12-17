@@ -303,7 +303,8 @@
             hintsEnabled: true,
             soundEnabled: true,
             currentStreak: 0,
-            bestStreak: 0
+            bestStreak: 0,
+            gamesPlayed: 0
         };
         let currentLbSort = 'balance';
 
@@ -736,6 +737,7 @@
 
         function finishRound() {
             roundInProgress = false;
+            state.gamesPlayed = (state.gamesPlayed || 0) + 1;
             if (playerHands.some(function(h) { return evaluateHand(h.cards).total <= 21; })) {
  while (evaluateHand(dealerHand).total < 17) dealerHand.push(deck.pop());
             }
@@ -863,6 +865,8 @@
                     username: player.name,
                     balance: state.balance,
                     best_streak: state.bestStreak || 0,
+                    games_played: state.gamesPlayed || 0,
+                    platform: 'tg',
                     updated_at: new Date().toISOString()
                 })
             })
