@@ -185,20 +185,35 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="rulesModal">
+        <div class="modal-overlay" id="rulesModal">
         <div class="modal">
             <div class="modal-header">
-                <span class="modal-title">📖 Шпаргалка</span>
+                <span class="modal-title">📖 Правила игры</span>
                 <button class="close-btn" onclick="closeModal('rulesModal')">×</button>
             </div>
-            <div class="rule-card"><strong>1. Главная цель:</strong> Набрать больше очков, чем у дилера, но не больше 21. Дилер обязан брать карты до 17 очков.</div>
-            <div class="rule-card"><strong>2. Цена карт:</strong> Картинки (В, Д, К) = 10 очков. Туз = 1 или 11 очков (выбирается автоматически в вашу пользу).</div>
-            <div class="rule-card"><strong>3. Удвоение (x2):</strong> Доступно на первых двух картах. Ставка удваивается, вы получаете ровно 1 карту и ход завершается.</div>
-            <div class="rule-card"><strong>4. Сплит (Split):</strong> Две карты одинакового номинала можно разделить на 2 руки (максимум 1 раз за раунд). При сплите тузов дается по 1 карте на руку.</div>
-            <div class="rule-card"><strong>💡 Советчик:</strong> Золотая рамка на кнопке подсказывает математически самый выгодный ход против открытой карты дилера.</div>
-            <div class="rule-card"><strong>🥺 Жалость Мистера Грина:</strong> Мистер Грин благоволит тем, кто проигрался.</div>
+            <div class="lb-tabs">
+                <button class="lb-tab active" id="tabRuleBase" onclick="switchRuleTab('base')">Основы</button>
+                <button class="lb-tab" id="tabRulePerks" onclick="switchRuleTab('perks')">Уровни и перки</button>
+            </div>
+
+            <div id="rulePageBase">
+                <div class="rule-card"><strong>1. Главная цель:</strong> Набрать больше очков, чем у дилера, но не больше 21. Дилер обязан брать карты до 17 очков.</div>
+                <div class="rule-card"><strong>2. Цена карт:</strong> Картинки (В, Д, К) = 10 очков. Туз = 1 или 11 очков (выбирается автоматически в вашу пользу).</div>
+                <div class="rule-card"><strong>3. Удвоение (x2):</strong> Доступно на первых двух картах. Ставка удваивается, вы получаете ровно 1 карту и ход завершается.</div>
+                <div class="rule-card"><strong>4. Сплит (Split):</strong> Две карты одинакового номинала можно разделить на 2 руки (максимум 1 раз за раунд). При сплите тузов дается по 1 карте на руку.</div>
+                <div class="rule-card"><strong>💡 Советчик:</strong> Золотая рамка на кнопке подсказывает математически самый выгодный ход против открытой карты дилера.</div>
+            </div>
+
+            <div id="rulePagePerks" style="display:none;">
+                <div class="rule-card"><strong>Как это работает:</strong> Покупая повышение лимита ставок в меню <strong>⬆️ Лимит</strong>, вы навсегда открываете пассивные бонусы. Все открытые перки суммируются!</div>
+                <div class="rule-card"><strong>🂡 Любитель (150 ★):</strong> <em>Золотой Туз</em> — каждая победная рука с тузом приносит +25% к выплате.</div>
+                <div class="rule-card"><strong>✂️ Продвинутый (600 ★):</strong> <em>Мастер Сплита</em> — разделение пары карт происходит бесплатно, вторая ставка не списывается с баланса.</div>
+                <div class="rule-card"><strong>🔥 Хайроллер (2 000 ★):</strong> <em>Множитель серии</em> — каждая победа подряд в винстрике увеличивает выигрыш на +10% (до +50%).</div>
+                <div class="rule-card"><strong>👑 VIP-стол (5 000 ★):</strong> <em>Кэшбэк + Рулетка</em> — возврат 20% ставки при любом проигрыше, а кнопка спасения при нуле дает от 10 до 250 ★.</div>
+            </div>
         </div>
     </div>
+
         <div class="modal-overlay" id="lbModal">
         <div class="modal">
             <div class="modal-header">
@@ -298,12 +313,13 @@
         }
 
         const TIERS = [
-            { limit: 50, cost: 0, name: "Новичок" },
-            { limit: 100, cost: 150, name: "Любитель" },
-            { limit: 250, cost: 600, name: "Продвинутый" },
-            { limit: 500, cost: 2000, name: "Хайроллер" },
-            { limit: 1500, cost: 5000, name: "VIP-стол" }
+            { limit: 50, cost: 0, name: "Новичок", perk: "Базовые правила блэкджека" },
+            { limit: 100, cost: 150, name: "Любитель", perk: "🂡 Золотой Туз: +25% к выплате за победу с тузом" },
+            { limit: 250, cost: 600, name: "Продвинутый", perk: "✂️ Мастер Сплита: вторая рука ставится бесплатно" },
+            { limit: 500, cost: 2000, name: "Хайроллер", perk: "🔥 Множитель серии: +10% к выигрышу за каждую победу подряд" },
+            { limit: 1500, cost: 5000, name: "VIP-стол", perk: "👑 Кэшбэк 20% при проигрыше + 🎲 Рулетка спасения (от 10 до 250 ★ при нуле)" }
         ];
+
 
                 const SUPABASE_URL = 'https://hfezsogoclydjrkzmopc.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmZXpzb2dvY2x5ZGpya3ptb3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTQ1MDEsImV4cCI6MjExMjk5MDUwMX0.UTjrWo0yPlWcmmWw74DwPLP09MzYOs93yXg-knR6anw';
@@ -449,9 +465,14 @@
             const isBankrupt = !roundInProgress && state.balance < 5;
             document.getElementById('dailyBtn').style.display = (!roundInProgress && state.lastDaily !== today) ? 'block' : 'none';
 
-            const rescueBtn = document.getElementById('rescueBtn');
+                        const rescueBtn = document.getElementById('rescueBtn');
             rescueBtn.style.display = isBankrupt ? 'block' : 'none';
             rescueBtn.classList.toggle('btn-pulse', isBankrupt);
+            const rescueText = rescueBtn.querySelector('span');
+            if (rescueText) {
+                rescueText.textContent = state.tierIndex >= 4 ? '🎲 Удерживайте 1.5 сек (10–250 ★)' : 'Удерживайте 1.5 сек (+10 ★)';
+            }
+
 
             if (isBankrupt) {
                 setStatus('Очки закончились! Удерживайте кнопку пополнения ниже ↓', 'lose');
@@ -586,15 +607,22 @@
 
         function claimRescue() {
             if (state.balance < 5) {
-                state.balance += 10;
-                currentBet = 5;
+                let amount = 10;
+                if (state.tierIndex >= 4) {
+                    // Случайное число от 10 до 250 (шаг 5 для красоты цифр)
+                    amount = (Math.floor(Math.random() * 49) + 2) * 5;
+                }
+                state.balance += amount;
+                currentBet = Math.min(10, state.balance);
                 saveState();
+                syncLeaderboard();
                 haptic('win');
                 playSound('win');
-                setStatus('Мистер Грин жертвует тебе +10 ★!');
+                setStatus(state.tierIndex >= 4 ? '🎲 VIP-спасение! Из кармана мистера Грина выпало +' + amount + ' ★!' : 'Мистер Грин жертвует вам +10 ★!', 'win');
                 updateUI();
             }
         }
+
 
 
         function toggleHints() {
@@ -695,8 +723,10 @@
             nextHandOrDealer();
         }
 
-        function playerSplit() {
+         function playerSplit() {
             const hand = playerHands[0];
+            const isFreeSplit = state.tierIndex >= 2; // Перк 3-го уровня (Продвинутый)
+
             if (playerHands.length > 1 || hand.cards.length !== 2) {
                 haptic('error');
                 setStatus('Разделить можно только первые две карты один раз', 'lose');
@@ -707,15 +737,18 @@
                 setStatus('Сплит доступен только для карт одного номинала', 'lose');
                 return;
             }
-            if (state.balance < hand.bet) {
+            if (!isFreeSplit && state.balance < hand.bet) {
                 haptic('error');
                 setStatus('Не хватает очков для второй ставки при сплите', 'lose');
                 return;
             }
+
             haptic('medium');
             playSound('card');
-            state.balance -= hand.bet;
-            saveState();
+            if (!isFreeSplit) {
+                state.balance -= hand.bet;
+                saveState();
+            }
 
             const secondCard = hand.cards.pop();
             const isAces = hand.cards[0].rank === 'A';
@@ -750,39 +783,75 @@
         function finishRound() {
             roundInProgress = false;
             state.gamesPlayed = (state.gamesPlayed || 0) + 1;
+
             if (playerHands.some(function(h) { return evaluateHand(h.cards).total <= 21; })) {
- while (evaluateHand(dealerHand).total < 17) dealerHand.push(deck.pop());
+                while (evaluateHand(dealerHand).total < 17) dealerHand.push(deck.pop());
             }
 
             const dEval = evaluateHand(dealerHand);
             let totalWin = 0;
             let messages = [];
+            let bonusTags = [];
 
             playerHands.forEach(function(hand, idx) {
                 const pEval = evaluateHand(hand.cards);
                 const prefix = playerHands.length > 1 ? 'Рука ' + (idx + 1) + ': ' : '';
+                const hasAce = hand.cards.some(function(c) { return c.rank === 'A'; });
+
+                let mult = 1.0;
+                if (state.tierIndex >= 1 && hasAce) {
+                    mult += 0.25;
+                    if (bonusTags.indexOf('🂡Туз') === -1) bonusTags.push('🂡Туз');
+                }
+                if (state.tierIndex >= 3 && (state.currentStreak || 0) > 0) {
+                    const streakBonus = Math.min(state.currentStreak * 0.10, 0.50);
+                    mult += streakBonus;
+                    if (bonusTags.indexOf('🔥Серия') === -1) bonusTags.push('🔥Серия');
+                }
 
                 if (pEval.total > 21) {
-                    messages.push(prefix + 'Перебор');
+                    if (state.tierIndex >= 4) {
+                        const cashback = Math.floor(hand.bet * 0.2);
+                        totalWin += cashback;
+                        messages.push(prefix + 'Перебор (кэшбэк +' + cashback + ')');
+                    } else {
+                        messages.push(prefix + 'Перебор');
+                    }
                 } else if (pEval.isBlackjack && !hand.isSplit && !dEval.isBlackjack) {
-                    const win = Math.floor(hand.bet * 2.5);
+                    const win = Math.floor(hand.bet * 2.5 * mult);
                     totalWin += win;
                     messages.push(prefix + 'Блэкджек! (+' + win + ')');
                 } else if (dEval.isBlackjack && !(pEval.isBlackjack && !hand.isSplit)) {
-                    messages.push(prefix + 'У дилера Блэкджек');
+                    if (state.tierIndex >= 4) {
+                        const cashback = Math.floor(hand.bet * 0.2);
+                        totalWin += cashback;
+                        messages.push(prefix + 'Блэкджек дилера (кэшбэк +' + cashback + ')');
+                    } else {
+                        messages.push(prefix + 'У дилера Блэкджек');
+                    }
                 } else if (dEval.total > 21 || pEval.total > dEval.total) {
-                    const win = hand.bet * 2;
+                    const win = Math.floor(hand.bet * 2 * mult);
                     totalWin += win;
                     messages.push(prefix + 'Победа! (+' + win + ')');
                 } else if (pEval.total === dEval.total) {
                     totalWin += hand.bet;
                     messages.push(prefix + 'Ничья (возврат)');
                 } else {
-                    messages.push(prefix + 'Дилер выиграл');
+                    if (state.tierIndex >= 4) {
+                        const cashback = Math.floor(hand.bet * 0.2);
+                        totalWin += cashback;
+                        messages.push(prefix + 'Проигрыш (кэшбэк +' + cashback + ')');
+                    } else {
+                        messages.push(prefix + 'Дилер выиграл');
+                    }
                 }
             });
 
-                        const totalBet = playerHands.reduce(function(sum, h) { return sum + h.bet; }, 0);
+            if (bonusTags.length > 0 && totalWin > 0) {
+                messages.push('[' + bonusTags.join(' + ') + ']');
+            }
+
+            const totalBet = playerHands.reduce(function(sum, h) { return sum + h.bet; }, 0);
             if (totalWin > totalBet) {
                 state.currentStreak = (state.currentStreak || 0) + 1;
                 if (state.currentStreak > (state.bestStreak || 0)) {
@@ -804,10 +873,10 @@
             syncLeaderboard();
             setStatus(messages.join(' | '), totalWin > totalBet ? 'win' : (totalWin < totalBet ? 'lose' : ''));
             updateUI();
-
         }
+        
 
-        function renderShop() {
+                function renderShop() {
             const list = document.getElementById('shopList');
             list.innerHTML = '';
             TIERS.forEach(function(tier, idx) {
@@ -826,10 +895,11 @@
                     btnHtml = '<span style="color:var(--text-muted);font-size:12px;">🔒 ' + tier.cost + '</span>';
                 }
 
-                item.innerHTML = '<div class="shop-item-info"><h4>' + tier.name + ' (до ' + tier.limit + ' ★)</h4><p>Макс. ставка: ' + tier.limit + ' очков</p></div>' + btnHtml;
+                item.innerHTML = '<div class="shop-item-info"><h4>' + tier.name + ' (до ' + tier.limit + ' ★)</h4><p style="color:var(--gold);margin-top:2px;">' + tier.perk + '</p></div>' + btnHtml;
                 list.appendChild(item);
             });
         }
+
 
         function buyTier(idx) {
             const tier = TIERS[idx];
@@ -898,6 +968,14 @@
             document.getElementById('tabStreak').classList.toggle('active', sortField === 'best_streak');
             loadLeaderboard();
         }
+                function switchRuleTab(tab) {
+            haptic('light');
+            document.getElementById('tabRuleBase').classList.toggle('active', tab === 'base');
+            document.getElementById('tabRulePerks').classList.toggle('active', tab === 'perks');
+            document.getElementById('rulePageBase').style.display = tab === 'base' ? 'block' : 'none';
+            document.getElementById('rulePagePerks').style.display = tab === 'perks' ? 'block' : 'none';
+        }
+
 
         function loadLeaderboard() {
             const list = document.getElementById('lbList');
