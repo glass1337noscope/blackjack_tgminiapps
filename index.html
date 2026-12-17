@@ -53,7 +53,19 @@
         .chip.c5 { background: #2980b9; } .chip.c10 { background: #27ae60; } .chip.c25 { background: #d35400; } .chip.c50 { background: #8e44ad; } .chip.c100 { background: #c0392b; }
         .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
         .btn { padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; position: relative; }
-        .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn.is-disabled { opacity: 0.35; }
+        @keyframes statusPop {
+            0% { transform: scale(0.92); opacity: 0.5; }
+            60% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .status-pop { animation: statusPop 0.28s ease-out; }
+        @keyframes pulseBtn {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(142, 68, 173, 0.7); }
+            50% { box-shadow: 0 0 0 8px rgba(142, 68, 173, 0); }
+        }
+        .btn-pulse { animation: pulseBtn 1.5s infinite; }
+
         .btn-green { background: var(--btn-primary); } .btn-red { background: var(--btn-danger); } .btn-blue { background: #2980b9; } .btn-purple { background: #8e44ad; } .btn-gray { background: var(--btn-secondary); }
         .btn-full { grid-column: span 2; }
         .btn-hold { overflow: hidden; }
@@ -313,6 +325,7 @@
         let activeHandIdx = 0;
         let currentBet = 10;
         let roundInProgress = false;
+        let isInitialDeal = false;
 
                 function createShuffledDeck() {
             const suits = ['♠', '♥', '♦', '♣'];
@@ -419,20 +432,32 @@
             soundBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
             soundBtn.classList.toggle('active', state.soundEnabled);
 
-            const today = new Date().toDateString();
+                        const today = new Date().toDateString();
+            const isBankrupt = !roundInProgress && state.balance < 5;
             document.getElementById('dailyBtn').style.display = (!roundInProgress && state.lastDaily !== today) ? 'block' : 'none';
-            document.getElementById('rescueBtn').style.display = (!roundInProgress && state.balance < 5) ? 'block' : 'none';
-            document.getElementById('dealBtn').disabled = currentBet <= 0 || currentBet > state.balance;
 
+            const rescueBtn = document.getElementById('rescueBtn');
+            rescueBtn.style.display = isBankrupt ? 'block' : 'none';
+            rescueBtn.classList.toggle('btn-pulse', isBankrupt);
+
+            if (isBankrupt) {
+                setStatus('Очки закончились! Удерживайте кнопку пополнения ниже ↓', 'lose');
+            }
+
+            const dealBtn = document.getElementById('dealBtn');
+            dealBtn.classList.toggle('is-disabled', currentBet <= 0 || currentBet > state.balance);
+
+            // Отрисовка карт дилера (анимация только при старте или доборе дилера в конце)
             const dealerCardsEl = document.getElementById('dealerCards');
             dealerCardsEl.innerHTML = '';
             dealerHand.forEach(function(card, idx) {
-                const isNew = (dealerHand.length === 2 && roundInProgress) || (idx === dealerHand.length - 1 && !roundInProgress && dealerHand.length > 2);
-                const delay = (dealerHand.length === 2 && roundInProgress) ? (idx * 0.15) : (isNew ? 0 : null);
+                const isExtraCard = !roundInProgress && idx >= 2;
+                const delay = isInitialDeal ? (idx * 0.15) : (isExtraCard ? (idx - 1) * 0.15 : null);
                 dealerCardsEl.appendChild(createCardElement(card, roundInProgress && idx === 1, delay));
             });
             document.getElementById('dealerScore').textContent = dealerHand.length ? formatScore(dealerHand, roundInProgress) : '0';
 
+            // Отрисовка рук игрока
             const playerHandsEl = document.getElementById('playerHands');
             playerHandsEl.innerHTML = '';
             const isSplit = playerHands.length > 1;
@@ -450,14 +475,15 @@
                 const row = document.createElement('div');
                 row.className = 'cards-row';
                 hand.cards.forEach(function(c, cIdx) {
-                    const isInitial = (hand.cards.length === 2 && !isSplit && roundInProgress);
-                    const isLast = (cIdx === hand.cards.length - 1 && roundInProgress);
-                    const delay = isInitial ? (0.08 + cIdx * 0.15) : (isLast ? 0 : null);
+                    const isLastDrawn = !isInitialDeal && roundInProgress && idx === activeHandIdx && cIdx === hand.cards.length - 1;
+                    const delay = isInitialDeal ? (0.08 + cIdx * 0.15) : (isLastDrawn ? 0 : null);
                     row.appendChild(createCardElement(c, false, delay));
                 });
                 box.appendChild(row);
                 playerHandsEl.appendChild(box);
             });
+
+            isInitialDeal = false; // сбрасываем флаг стартовой раздачи
 
             document.getElementById('betControls').style.display = roundInProgress ? 'none' : 'block';
             document.getElementById('playControls').style.display = roundInProgress ? 'block' : 'none';
@@ -467,8 +493,8 @@
                 const canDouble = hand.cards.length === 2 && !hand.isSplit && state.balance >= hand.bet;
                 const canSplit = hand.cards.length === 2 && playerHands.length === 1 && hand.cards[0].value === hand.cards[1].value && state.balance >= hand.bet;
 
-                document.getElementById('doubleBtn').disabled = !canDouble;
-                document.getElementById('splitBtn').disabled = !canSplit;
+                document.getElementById('doubleBtn').classList.toggle('is-disabled', !canDouble);
+                document.getElementById('splitBtn').classList.toggle('is-disabled', !canSplit);
 
                 const rec = getRecommendedAction();
                 ['hitBtn', 'standBtn', 'doubleBtn', 'splitBtn'].forEach(function(id) {
@@ -476,6 +502,7 @@
                 });
                 if (rec) document.getElementById(rec + 'Btn').classList.add('recommended');
             }
+
         }
 
         function createCardElement(card, hidden, delaySec) {
@@ -572,10 +599,27 @@
             updateUI();
         }
 
-        function setStatus(text) { document.getElementById('statusBanner').textContent = text; }
+                function setStatus(text, type) {
+            const banner = document.getElementById('statusBanner');
+            banner.textContent = text;
+            banner.style.color = type === 'win' ? '#2ecc71' : (type === 'lose' ? '#ff6b6b' : 'var(--gold)');
+            banner.classList.remove('status-pop');
+            void banner.offsetWidth; // перезапуск CSS-анимации
+            banner.classList.add('status-pop');
+        }
 
-        function startRound() {
-            if (currentBet <= 0 || currentBet > state.balance) return;
+
+                function startRound() {
+            if (state.balance < 5) {
+                haptic('error');
+                setStatus('Недостаточно очков! Удерживайте кнопку чтоб попросить очков у Мистера Грина ↓', 'lose');
+                return;
+            }
+            if (currentBet <= 0 || currentBet > state.balance) {
+                haptic('error');
+                setStatus('Выберите корректную ставку фишками', 'lose');
+                return;
+            }
             haptic('medium');
             playSound('card');
             state.balance -= currentBet;
@@ -586,6 +630,7 @@
             playerHands = [{ cards: [deck.pop(), deck.pop()], bet: currentBet, done: false, isSplit: false }];
             activeHandIdx = 0;
             roundInProgress = true;
+            isInitialDeal = true;
             setStatus('Ваш ход');
 
             if (evaluateHand(playerHands[0].cards).isBlackjack || evaluateHand(dealerHand).isBlackjack) {
@@ -594,6 +639,7 @@
                 updateUI();
             }
         }
+
 
         function playerHit() {
             haptic('light');
@@ -616,7 +662,16 @@
 
         function playerDouble() {
             const hand = playerHands[activeHandIdx];
-            if (state.balance < hand.bet) return;
+            if (hand.cards.length !== 2 || hand.isSplit) {
+                haptic('error');
+                setStatus('Удвоение доступно только на первых двух картах', 'lose');
+                return;
+            }
+            if (state.balance < hand.bet) {
+                haptic('error');
+                setStatus('Не хватает очков на балансе для удвоения', 'lose');
+                return;
+            }
             haptic('medium');
             playSound('card');
             state.balance -= hand.bet;
@@ -629,7 +684,21 @@
 
         function playerSplit() {
             const hand = playerHands[0];
-            if (state.balance < hand.bet) return;
+            if (playerHands.length > 1 || hand.cards.length !== 2) {
+                haptic('error');
+                setStatus('Разделить можно только первые две карты один раз', 'lose');
+                return;
+            }
+            if (hand.cards[0].value !== hand.cards[1].value) {
+                haptic('error');
+                setStatus('Сплит доступен только для карт одного номинала', 'lose');
+                return;
+            }
+            if (state.balance < hand.bet) {
+                haptic('error');
+                setStatus('Не хватает очков для второй ставки при сплите', 'lose');
+                return;
+            }
             haptic('medium');
             playSound('card');
             state.balance -= hand.bet;
@@ -719,7 +788,7 @@
             }
             saveState();
             syncLeaderboard();
-            setStatus(messages.join(' | '));
+            setStatus(messages.join(' | '), totalWin > totalBet ? 'win' : (totalWin < totalBet ? 'lose' : ''));
             updateUI();
 
         }
